@@ -1,0 +1,92 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../data/site';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', ({ data }) => data.status === 'live');
+  return projects.map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const { title, category, summary, tech, repo, demo, cover } = project.data;
+const { Content } = await render(project);
+---
+
+<Base title={`${title} | ${site.name}`} description={summary}>
+  <article>
+    <header class="grid-top">
+      <p class="category">{category}</p>
+      <h1>{title}</h1>
+      <p class="summary">{summary}</p>
+      <div class="actions">
+        {repo && <a class="button" href={repo}>Code on GitHub</a>}
+        {demo && <a class="button" href={demo}>Live demo</a>}
+      </div>
+    </header>
+    <div class="body">
+      <div class="prose"><Content /></div>
+      <aside>
+        {cover && <Image src={cover} alt={`${title} logo`} width={400} />}
+        <h2>Built with</h2>
+        <p>{tech.join(', ')}</p>
+        <a href="/#projects">Back to all projects</a>
+      </aside>
+    </div>
+  </article>
+</Base>
+
+<style>
+  header {
+    padding: clamp(9.5rem, 16vw, 13rem) var(--pad) clamp(2.5rem, 6vw, 5rem);
+  }
+  .category {
+    color: var(--muted);
+    font-weight: 600;
+  }
+  h1 {
+    margin: 0.5rem 0 1.5rem;
+    font-size: clamp(2.6rem, 9vw, 8rem);
+  }
+  .summary {
+    max-width: 42rem;
+    font-size: 1.2rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 42rem) minmax(0, 20rem);
+    justify-content: space-between;
+    gap: 3rem;
+    padding: clamp(3rem, 7vw, 6rem) var(--pad);
+  }
+  .prose :global(h2),
+  aside h2 {
+    font-size: 1.6rem;
+    margin-bottom: 0.75rem;
+  }
+  .prose :global(* + h2) {
+    margin-top: 2.5rem;
+  }
+  .prose :global(li + li) {
+    margin-top: 0.5rem;
+  }
+  aside p {
+    margin-bottom: 1.5rem;
+    color: var(--muted);
+  }
+  aside :global(img) {
+    margin-bottom: 1.5rem;
+  }
+  @media (max-width: 800px) {
+    .body {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

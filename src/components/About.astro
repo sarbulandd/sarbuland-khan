@@ -1,0 +1,82 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../assets/sarbuland-suit.jpg';
+import { about, skills } from '../data/site';
+---
+
+<section class="about" id="about" aria-labelledby="about-title">
+  <div class="photo" data-progress>
+    <Image src={portrait} alt="Sarbuland in a dark suit and green tie against a brick wall" widths={[480, 956]} sizes="(max-width: 800px) 100vw, 42vw" />
+  </div>
+  <div class="text">
+    <h2 id="about-title" data-reveal>About me</h2>
+    <p class="statement" data-words>{about}</p>
+    <dl>
+      {
+        skills.map(({ area, items }) => (
+          <div data-reveal>
+            <dt>{area}</dt>
+            <dd>{items}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  .about {
+    display: grid;
+    grid-template-columns: 42fr 58fr;
+  }
+  .photo {
+    overflow: hidden;
+  }
+  .photo :global(img) {
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    object-fit: cover;
+    object-position: 42% 30%;
+    transform: scale(calc(1.18 - 0.18 * var(--p, 1)));
+  }
+  .text {
+    padding: clamp(3.5rem, 9vw, 8rem) var(--pad);
+  }
+  .statement {
+    margin: 2rem 0 3rem;
+    font-size: clamp(1.35rem, 2.3vw, 2rem);
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  dl {
+    margin: 0;
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    gap: 0.25rem 1.5rem;
+    padding-block: 0.85rem;
+    border-top: 1px solid var(--line);
+  }
+  dt {
+    font-weight: 650;
+  }
+  dd {
+    margin: 0;
+    color: var(--muted);
+  }
+  @media (max-width: 800px) {
+    .about {
+      grid-template-columns: 1fr;
+    }
+    .photo {
+      aspect-ratio: 1;
+    }
+  }
+  @media (max-width: 480px) {
+    dl div {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

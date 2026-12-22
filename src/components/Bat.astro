@@ -1,0 +1,179 @@
+---
+// A batarang in 3D: drag to turn it. It keeps turning at the angle you leave it.
+---
+
+<div class="batarang" data-batarang>
+  <canvas role="img" aria-label="3D batarang. Drag to turn it."></canvas>
+</div>
+
+<script>
+  import {
+    ACESFilmicToneMapping,
+    BufferGeometry,
+    DirectionalLight,
+    Float32BufferAttribute,
+    MathUtils,
+    Mesh,
+    MeshStandardMaterial,
+    PerspectiveCamera,
+    PMREMGenerator,
+    Scene,
+    Shape,
+    ShapeUtils,
+    Vector2,
+    Vector3,
+    WebGLRenderer,
+  } from 'three';
+  import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+  import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+  const RADIUS = 1.75; // centre to wing tip, plus a little margin
+  const X = new Vector3(1, 0, 0);
+  const Y = new Vector3(0, 1, 0);
+
+  const root = document.querySelector<HTMLElement>('[data-batarang]')!;
+  const canvas = root.querySelector('canvas')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = ACESFilmicToneMapping;
+
+  const scene = new Scene();
+  scene.environment = new PMREMGenerator(renderer).fromScene(new RoomEnvironment()).texture;
+  const sun = new DirectionalLight(0xffffff, 1.2);
+  sun.position.set(-3, 4, 3);
+  scene.add(sun);
+  const camera = new PerspectiveCamera(35, 1, 0.1, 50);
+
+  // Both outlines are drawn as a right half, from the top of the head round to the tail, then mirrored.
+  function outline(draw: (half: Shape) => void) {
+    const half = new Shape();
+    half.moveTo(0, 0.33);
+    half.quadraticCurveTo(0.045, 0.33, 0.073, 0.317); // head
+    half.lineTo(0.098, 0.397); // ear
+    half.lineTo(0.108, 0.397);
+    half.lineTo(0.122, 0.216);
+    half.quadraticCurveTo(0.124, 0.191, 0.157, 0.191); // neck
+    draw(half);
+    const right = half.getPoints(48);
+    return [...right, ...right.slice(1, -1).reverse().map((p) => new Vector2(-p.x, p.y))];
+  }
+  // The sharp outer edge and the flat face inside it. The bevel joins them point by point,
+  // so both must use the same sequence of lines and curves.
+  const edge = outline((half) => {
+    half.quadraticCurveTo(0.46, 0.191, 0.487, 0.271); // notch beside the head
+    half.lineTo(0.5, 0.407);
+    half.lineTo(1.6, 0.39); // wing tip
+    half.bezierCurveTo(1.25, 0.296, 1.03, 0.08, 1.13, -0.209);
+    half.bezierCurveTo(0.557, -0.181, 0.087, -0.348, 0, -0.671); // tail
+  });
+  const face = outline((half) => {
+    half.quadraticCurveTo(0.56, 0.16, 0.595, 0.26);
+    half.lineTo(0.595, 0.335);
+    half.lineTo(1.28, 0.325);
+    half.bezierCurveTo(1.13, 0.19, 1.04, 0.052, 1.064, -0.111);
+    half.bezierCurveTo(0.487, -0.097, 0.209, -0.226, 0, -0.459);
+  });
+
+  const HALF_THICKNESS = 0.07;
+  const n = edge.length;
+  const vertices = [
+    ...edge.flatMap((p) => [p.x, p.y, 0]),
+    ...face.flatMap((p) => [p.x, p.y, HALF_THICKNESS]),
+    ...face.flatMap((p) => [p.x, p.y, -HALF_THICKNESS]),
+  ];
+  const triangles: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    triangles.push(i, n + i, j, j, n + i, n + j); // front bevel
+    triangles.push(i, j, 2 * n + i, j, 2 * n + j, 2 * n + i); // back bevel
+  }
+  for (const [a, b, c] of ShapeUtils.triangulateShape(face, [])) {
+    triangles.push(n + a, n + b, n + c, 2 * n + a, 2 * n + c, 2 * n + b);
+  }
+  const plate = new BufferGeometry();
+  plate.setAttribute('position', new Float32BufferAttribute(vertices, 3));
+  plate.setIndex(triangles);
+  plate.center();
+  // Shade the curves smoothly but keep the ridges crisp.
+  const blade = toCreasedNormals(plate, 0.3);
+  const batarang = new Mesh(blade, new MeshStandardMaterial({ color: 0x2e2f32, metalness: 1, roughness: 0.32 }));
+  batarang.rotation.set(0.12, -0.35, 0);
+  scene.add(batarang);
+
+  // Radians per 60 fps frame: one full turn every ~2 minutes.
+  const IDLE = still ? 0 : 0.0009;
+  // Dragging only adds speed, which fades out, so every movement eases in and glides to a stop.
+  const GLIDE = 0.95;
+  const DRAG = 0.006 * (1 - GLIDE); // 0.006 radians per pixel once the glide has finished
+  let velX = 0;
+  let velY = 0;
+  let lastX = 0;
+  let lastY = 0;
+
+  const turn = (x: number, y: number) => {
+    batarang.rotateOnWorldAxis(X, x);
+    batarang.rotateOnWorldAxis(Y, y);
+  };
+
+  canvas.addEventListener('pointerdown', (e) => {
+    lastX = e.clientX;
+    lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId); // released by the browser on pointerup or cancel
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!canvas.hasPointerCapture(e.pointerId)) return;
+    velY += (e.clientX - lastX) * DRAG;
+    velX += (e.clientY - lastY) * DRAG;
+    lastX = e.clientX;
+    lastY = e.clientY;
+  });
+
+  new ResizeObserver(() => {
+    const { clientWidth: w, clientHeight: h } = canvas;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    // Fit the whole sphere it can sweep into the narrower side, so no angle gets clipped.
+    const vHalf = MathUtils.degToRad(camera.fov / 2);
+    const hHalf = Math.atan(Math.tan(vHalf) * camera.aspect);
+    camera.position.z = RADIUS / Math.sin(Math.min(vHalf, hHalf));
+    camera.updateProjectionMatrix();
+    renderer.render(scene, camera);
+  }).observe(canvas);
+
+  let prev = 0;
+  function frame(t: number) {
+    // k = how many 60 fps frames have passed, so the spin feels the same on 60 Hz and 120 Hz screens.
+    const k = prev ? Math.min((t - prev) / (1000 / 60), 4) : 1;
+    prev = t;
+    batarang.rotateY(IDLE * k);
+    turn(velX * k, velY * k);
+    velX *= GLIDE ** k;
+    velY *= GLIDE ** k;
+    renderer.render(scene, camera);
+  }
+
+  // Only animate while it is on screen.
+  new IntersectionObserver(([entry]) => {
+    prev = 0; // don't count the time spent off screen as one giant frame
+    renderer.setAnimationLoop(entry.isIntersecting ? frame : null);
+  }).observe(root);
+</script>
+
+<style>
+  .batarang {
+    aspect-ratio: 1;
+    width: 100%;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+    touch-action: pan-y; /* vertical swipes still scroll the page on phones */
+  }
+  canvas:active {
+    cursor: grabbing;
+  }
+</style>

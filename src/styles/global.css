@@ -1,0 +1,146 @@
+:root {
+  --paper: #ebe9e4;
+  --ink: #0a0a0a;
+  --muted: #4f4d49;
+  --line: #cbc8c0;
+  --black: #0a0a0a;
+  --yellow: #ffd21f; /* accent: only on black, or as a solid shape */
+  --pad: clamp(1.25rem, 5vw, 5rem);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.1875rem/1.55 'Times New Roman', Times, serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  overflow-x: clip; /* reveal animations start off to the side */
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  margin: 0;
+}
+
+h2 {
+  font-size: clamp(2.1rem, 5vw, 4rem);
+}
+
+h3 {
+  font-weight: 700;
+  font-size: clamp(1.4rem, 2.3vw, 1.85rem);
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.band {
+  padding: clamp(4.5rem, 11vw, 9rem) var(--pad);
+}
+
+/* Page top with a faint grid that fades out towards the bottom */
+.grid-top {
+  background:
+    linear-gradient(transparent 55%, var(--paper)),
+    linear-gradient(#0000000f 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, #0000000f 1px, transparent 1px) 0 0 / 48px 48px,
+    var(--paper);
+}
+
+.button {
+  display: inline-block;
+  padding: 0.8rem 1.4rem;
+  border: 1.5px solid currentColor;
+  border-radius: 6px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.25s var(--ease);
+}
+
+.button:hover {
+  transform: translateY(-3px);
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+}
+
+.skip:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 20;
+  padding: 0.75rem 1rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Scroll animations. src/scripts/scroll.ts adds .motion to <html>, so without JS
+   or with reduced motion everything is simply visible. */
+.motion [data-reveal] {
+  opacity: 0;
+  transform: translateY(2.5rem);
+}
+
+.motion [data-reveal='left'] {
+  transform: translateX(-3rem);
+}
+
+.motion [data-reveal='right'] {
+  transform: translateX(3rem);
+}
+
+.motion [data-reveal].in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,129 @@
+---
+import { Image } from 'astro:assets';
+import mirror from '../assets/sarbuland-mirror.jpg';
+import { community, outsideCode, showcase } from '../data/site';
+---
+
+<section class="band showcase" aria-labelledby="showcase-title">
+  <h2 id="showcase-title" data-reveal>Two years running at the university showcase</h2>
+  <p class="intro" data-reveal>{showcase.intro}</p>
+  <div class="years">
+    {
+      showcase.years.map(({ year, project, name, text }, i) => (
+        <a href={`/projects/${project}`} data-reveal={i ? 'right' : 'left'}>
+          <strong>{year}</strong>
+          <h3>{name}</h3>
+          <p>{text}</p>
+        </a>
+      ))
+    }
+  </div>
+  <p class="outcome" data-reveal>{showcase.outcome}</p>
+</section>
+
+<section class="band community" aria-labelledby="community-title">
+  <div>
+    <h2 id="community-title" data-reveal>Beyond the course</h2>
+    <ul>
+      {
+        community.map(({ title, text }) => (
+          <li data-reveal>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <figure data-reveal="right">
+    <Image src={mirror} alt="Sarbuland taking a mirror photo in a dark polo shirt" widths={[400, 795]} sizes="(max-width: 800px) 80vw, 30vw" />
+    <figcaption>{outsideCode}</figcaption>
+  </figure>
+</section>
+
+<style>
+  .showcase {
+    background: var(--black);
+    color: var(--paper);
+  }
+  .showcase h2 {
+    max-width: 16ch;
+  }
+  .intro,
+  .outcome {
+    max-width: 42rem;
+    font-size: 1.2rem;
+  }
+  .intro {
+    margin-top: 1.5rem;
+  }
+  .years {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 6vw, 6rem);
+    margin-block: clamp(2.5rem, 6vw, 5rem);
+  }
+  .years a {
+    text-decoration: none;
+  }
+  .years strong {
+    display: block;
+    margin-bottom: 1rem;
+    font-size: clamp(4.5rem, 15vw, 14rem);
+    line-height: 0.8;
+    letter-spacing: -0.05em;
+  }
+  .years a:hover h3 {
+    text-decoration: underline;
+  }
+  .years p {
+    margin-top: 0.4rem;
+    max-width: 26rem;
+  }
+  .community {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 24rem);
+    align-items: center;
+    gap: clamp(2.5rem, 7vw, 7rem);
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 2.25rem;
+    list-style: none;
+    margin: 2.5rem 0 0;
+    padding: 0;
+  }
+  li h3 {
+    font-size: 1.25rem;
+    margin-bottom: 0.5rem;
+  }
+  li p {
+    color: var(--muted);
+  }
+  figure {
+    margin: 0;
+  }
+  figcaption {
+    margin-top: 1rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  @media (max-width: 800px) {
+    .community {
+      grid-template-columns: 1fr;
+    }
+    figure {
+      max-width: 22rem;
+    }
+  }
+  @media (max-width: 560px) {
+    .years {
+      grid-template-columns: 1fr;
+    }
+    .years strong {
+      font-size: 7rem;
+    }
+  }
+</style>
