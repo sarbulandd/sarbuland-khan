@@ -47,9 +47,8 @@ const [first, last] = site.name.split(' ');
     width: fit-content;
   }
   h1 {
-    font-size: clamp(3.75rem, 10.5vw, 11.5rem);
-    line-height: 0.86;
-    letter-spacing: -0.035em;
+    font: 400 clamp(4.5rem, 12.5vw, 13.5rem)/0.8 var(--font-name);
+    letter-spacing: -0.02em;
   }
   h1 span {
     display: block;
@@ -61,7 +60,7 @@ const [first, last] = site.name.split(' ');
   p {
     max-width: 34rem;
     margin: 1.75rem 0;
-    font-size: 1.3rem;
+    font-size: 1.15rem;
   }
   .main {
     background: var(--black);
@@ -83,13 +82,13 @@ const [first, last] = site.name.split(' ');
     }
     .object {
       position: static;
-      width: min(100%, 42svh);
+      width: min(100%, 37svh);
       margin: -3.5rem auto; /* trims the empty space above and below the shape */
       translate: none;
     }
     p {
       margin: 1.25rem 0;
-      font-size: 1.15rem;
+      font-size: 1.0625rem;
     }
     .actions {
       display: grid;

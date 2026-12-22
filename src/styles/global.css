@@ -18,13 +18,14 @@
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%; /* stops iPhones enlarging text in landscape */
 }
 
 body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 400 1.1875rem/1.55 'Times New Roman', Times, serif;
+  font: 400 1.0625rem/1.6 var(--font-body);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -35,20 +36,19 @@ main {
 h1,
 h2,
 h3 {
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.05;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   text-wrap: balance;
   margin: 0;
 }
 
 h2 {
-  font-size: clamp(2.1rem, 5vw, 4rem);
+  font-size: clamp(2rem, 4.5vw, 3.5rem);
 }
 
 h3 {
-  font-weight: 700;
-  font-size: clamp(1.4rem, 2.3vw, 1.85rem);
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
 }
 
 p {
